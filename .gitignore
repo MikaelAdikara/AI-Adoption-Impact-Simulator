@@ -1,0 +1,15 @@
+# Byte-code & cache
+__pycache__/
+*.py[cod]
+
+# Virtual-env / poetry
+.env
+.venv/
+
+# Jupyter checkpoints
+*.ipynb_checkpoints
+
+# Data & model artefak
+data/
+*.parquet
+*.joblib
