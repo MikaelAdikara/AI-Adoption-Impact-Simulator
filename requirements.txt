@@ -3,3 +3,7 @@ scikit-learn
 fastapi
 uvicorn[standard]
 numpy
+flask
+scikit-learn
+joblib
+pycountry

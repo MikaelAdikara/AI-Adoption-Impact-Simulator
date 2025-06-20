@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Impact Simulator</title>
+    <!-- CSS akan ditambahkan nanti untuk styling -->
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+        }
+
+        h1,
+        h2 {
+            color: #333;
+        }
+
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: 180px 250px;
+            gap: 15px;
+            max-width: 500px;
+            margin-bottom: 2em;
+        }
+
+        label {
+            font-weight: bold;
+            text-align: right;
+            padding-top: 5px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            grid-column: 2;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #results-container {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>AI Impact Simulator</h1>
+    <p>Masukkan parameter untuk melihat prediksi dampak AI.</p>
+
+    <form id="prediction-form">
+        <label for="country">Country:</label>
+        <select id="country" name="country">
+            <option value="USA">USA</option>
+            <option value="China">China</option>
+            <option value="Germany">Germany</option>
+            <option value="UK">UK</option>
+            <option value="France">France</option>
+            <option value="Canada">Canada</option>
+            <option value="Japan">Japan</option>
+            <option value="India">India</option>
+            <option value="Australia">Australia</option>
+            <option value="South Korea">South Korea</option>
+        </select>
+
+        <label for="industry">Industry:</label>
+        <select id="industry" name="industry">
+            <option value="Finance">Finance</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Retail">Retail</option>
+            <option value="Media">Media</option>
+            <option value="Education">Education</option>
+            <option value="Legal">Legal</option>
+            <option value="Gaming">Gaming</option>
+            <option value="Marketing">Marketing</option>
+        </select>
+
+        <label for="start_year">Start Year:</label>
+        <input type="number" id="start_year" name="start_year" value="2026" required>
+
+        <label for="end_year">End Year:</label>
+        <input type="number" id="end_year" name="end_year" value="2030" required>
+
+        <label for="start_rate">Start Adoption Rate (%):</label>
+        <input type="number" id="start_rate" name="start_rate" step="0.1" value="40" required>
+
+        <label for="end_rate">End Adoption Rate (%):</label>
+        <input type="number" id="end_rate" name="end_rate" step="0.1" value="75" required>
+
+        <button type="submit">Predict Impact</button>
+    </form>
+
+    <div id="results-container">
+        <h2>Results</h2>
+        <div id="results-table">
+            <p>Hasil prediksi akan ditampilkan di sini.</p>
+        </div>
+    </div>
+
+    <!-- Panggil file JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
