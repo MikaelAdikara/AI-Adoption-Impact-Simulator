@@ -1,139 +1,214 @@
+<!-- File: templates/index.html -->
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>AI Impact Simulator</title>
-    <!-- CSS akan ditambahkan nanti untuk styling -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Impact Simulator - Futuristic</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+    
     <style>
+        /* Custom styles for the futuristic theme */
+        :root {
+            --bg-dark: #10141f;
+            --primary-glow: #00ffff;
+            --secondary-glow: #9c27b0;
+            --card-bg: rgba(22, 33, 62, 0.6);
+            --border-color: rgba(0, 255, 255, 0.3);
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            margin: 40px;
-            background-color: #f9f9f9;
+            background-color: var(--bg-dark);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 255, 255, 0.1), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(156, 39, 176, 0.1), transparent 40%);
+            background-attachment: fixed;
         }
 
-        h1,
-        h2 {
-            color: #333;
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
         }
 
-        form {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            display: grid;
-            grid-template-columns: 180px 250px;
-            gap: 15px;
-            max-width: 500px;
-            margin-bottom: 2em;
+        .form-input, .form-select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
         }
 
-        label {
-            font-weight: bold;
-            text-align: right;
-            padding-top: 5px;
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .predict-button {
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow));
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), 0 0 20px rgba(156, 39, 176, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .predict-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8), 0 0 30px rgba(156, 39, 176, 0.6);
+        }
+        .predict-button:disabled { cursor: not-allowed; opacity: 0.5; }
+        .predict-button.loading { animation: pulse-border 1.5s infinite; }
+
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), 0 0 20px rgba(156, 39, 176, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 255, 1), 0 0 30px rgba(156, 39, 176, 0.8); }
+            100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.6), 0 0 20px rgba(156, 39, 176, 0.4); }
         }
 
-        input,
-        select,
-        button {
-            padding: 8px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
+        .animated-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background-image:
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: moveGrid 20s linear infinite;
         }
 
-        button {
-            background-color: #007BFF;
-            color: white;
-            border: none;
-            cursor: pointer;
-            grid-column: 2;
+        @keyframes moveGrid {
+            from { background-position: 0 0; }
+            to { background-position: 80px 80px; }
         }
 
-        button:hover {
-            background-color: #0056b3;
-        }
+        .result-value { color: var(--primary-glow); text-shadow: 0 0 8px var(--primary-glow); }
 
-        #results-container {
-            margin-top: 20px;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1em;
-        }
-
-        th,
-        td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-
-        th {
-            background-color: #f2f2f2;
-        }
+        .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
     </style>
 </head>
+<body class="min-h-screen w-full p-4 md:p-8 flex items-center justify-center overflow-x-hidden">
+    <div class="animated-grid"></div>
 
-<body>
-    <h1>AI Impact Simulator</h1>
-    <p>Masukkan parameter untuk melihat prediksi dampak AI.</p>
+    <main class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Panel Kontrol -->
+        <div class="glass-card p-6 md:p-8 space-y-8">
+            <header>
+                <h1 class="font-orbitron text-3xl md:text-4xl font-bold text-white">AI Impact Simulator</h1>
+                <p class="text-lg text-gray-300 mt-2">Atur parameter untuk melihat proyeksi dampak AI.</p>
+            </header>
+            
+            <form id="prediction-form" class="space-y-6">
+                <!-- Negara -->
+                <div>
+                    <label for="country" class="block text-sm font-medium uppercase tracking-wider mb-2">Negara</label>
+                    <select id="country" name="country" class="form-select w-full p-3 rounded-lg">
+                        <option value="USA">USA</option>
+                        <option value="UK">UK</option>
+                        <option value="Canada">Canada</option>
+                        <option value="Germany">Germany</option>
+                        <option value="France">France</option>
+                        <option value="Japan">Japan</option>
+                        <option value="India">India</option>
+                        <option value="Australia">Australia</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="China">China</option>
+                    </select>
+                </div>
 
-    <form id="prediction-form">
-        <label for="country">Country:</label>
-        <select id="country" name="country">
-            <option value="USA">USA</option>
-            <option value="China">China</option>
-            <option value="Germany">Germany</option>
-            <option value="UK">UK</option>
-            <option value="France">France</option>
-            <option value="Canada">Canada</option>
-            <option value="Japan">Japan</option>
-            <option value="India">India</option>
-            <option value="Australia">Australia</option>
-            <option value="South Korea">South Korea</option>
-        </select>
+                <!-- Industri -->
+                <div>
+                    <label for="industry" class="block text-sm font-medium uppercase tracking-wider mb-2">Industri</label>
+                    <select id="industry" name="industry" class="form-select w-full p-3 rounded-lg">
+                        <option value="Finance">Finance</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Media">Media</option>
+                        <option value="Education">Education</option>
+                        <option value="Legal">Legal</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Marketing">Marketing</option>
+                    </select>
+                </div>
 
-        <label for="industry">Industry:</label>
-        <select id="industry" name="industry">
-            <option value="Finance">Finance</option>
-            <option value="Manufacturing">Manufacturing</option>
-            <option value="Healthcare">Healthcare</option>
-            <option value="Retail">Retail</option>
-            <option value="Media">Media</option>
-            <option value="Education">Education</option>
-            <option value="Legal">Legal</option>
-            <option value="Gaming">Gaming</option>
-            <option value="Marketing">Marketing</option>
-        </select>
+                <!-- Tahun -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="start_year" class="block text-sm font-medium uppercase tracking-wider mb-2">Tahun Mulai</label>
+                        <input type="number" id="start_year" name="start_year" class="form-input w-full p-3 rounded-lg text-center" value="2026">
+                    </div>
+                    <div>
+                        <label for="end_year" class="block text-sm font-medium uppercase tracking-wider mb-2">Tahun Akhir</label>
+                        <input type="number" id="end_year" name="end_year" class="form-input w-full p-3 rounded-lg text-center" value="2030">
+                    </div>
+                </div>
 
-        <label for="start_year">Start Year:</label>
-        <input type="number" id="start_year" name="start_year" value="2026" required>
+                <!-- Tingkat Adopsi -->
+                <div>
+                    <label for="start_rate" class="block text-sm font-medium uppercase tracking-wider mb-2">Adopsi Awal (%)</label>
+                    <div class="flex items-center space-x-4">
+                        <input type="range" id="start_rate" name="start_rate" min="0" max="100" value="40" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" oninput="updateRangeValue(this.value, 'startRateValue')">
+                        <span id="startRateValue" class="font-orbitron text-lg w-16 text-center">40</span>
+                    </div>
+                </div>
+                 <div>
+                    <label for="end_rate" class="block text-sm font-medium uppercase tracking-wider mb-2">Adopsi Akhir (%)</label>
+                    <div class="flex items-center space-x-4">
+                        <input type="range" id="end_rate" name="end_rate" min="0" max="100" value="75" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer" oninput="updateRangeValue(this.value, 'endRateValue')">
+                        <span id="endRateValue" class="font-orbitron text-lg w-16 text-center">75</span>
+                    </div>
+                </div>
 
-        <label for="end_year">End Year:</label>
-        <input type="number" id="end_year" name="end_year" value="2030" required>
-
-        <label for="start_rate">Start Adoption Rate (%):</label>
-        <input type="number" id="start_rate" name="start_rate" step="0.1" value="40" required>
-
-        <label for="end_rate">End Adoption Rate (%):</label>
-        <input type="number" id="end_rate" name="end_rate" step="0.1" value="75" required>
-
-        <button type="submit">Predict Impact</button>
-    </form>
-
-    <div id="results-container">
-        <h2>Results</h2>
-        <div id="results-table">
-            <p>Hasil prediksi akan ditampilkan di sini.</p>
+                 <!-- Tombol Prediksi -->
+                <button type="submit" id="predictButton" class="w-full p-4 rounded-lg text-white font-bold font-orbitron predict-button">
+                    Prediksi Dampak
+                </button>
+            </form>
         </div>
-    </div>
 
-    <!-- Panggil file JavaScript -->
+        <!-- Panel Hasil -->
+        <div id="resultsPanel" class="glass-card p-6 md:p-8 flex items-center justify-center min-h-[400px] lg:min-h-0">
+            <div id="initialState" class="text-center opacity-50 transition-opacity duration-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-cyan-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c.251.023.501.05.75.082m.75.082a24.301 24.301 0 014.5 0m4.5 0a24.301 24.301 0 014.5 0M3 16.5c0-1.152.26-2.243.75-3.25m.75-3.25c.251.023.501.05.75.082m.75.082a24.301 24.301 0 014.5 0m4.5 0a24.301 24.301 0 014.5 0m0 0c1.14.232 2.203.635 3.163 1.187m-3.163 1.187c.249.125.49.26.724.403M18 16.5c0 1.152-.26 2.243-.75 3.25m-.75 3.25c-.251-.023-.501-.05-.75-.082m-.75-.082a24.301 24.301 0 01-4.5 0m-4.5 0a24.301 24.301 0 01-4.5 0m0 0c-1.14-.232-2.203-.635-3.163-1.187m3.163-1.187c-.249-.125-.49-.26-.724-.403" />
+                </svg>
+                <p class="mt-4 font-orbitron text-xl">Menunggu Parameter...</p>
+                <p class="text-gray-400">Hasil proyeksi akan ditampilkan di sini.</p>
+            </div>
+            <div id="loadingState" class="hidden text-center transition-opacity duration-500 w-full">
+                 <div class="font-orbitron text-2xl text-cyan-400" id="loadingText"></div>
+                 <p class="text-gray-400 mt-2">Menghitung probabilitas...</p>
+            </div>
+            <div id="resultState" class="hidden w-full h-full animate-fade-in">
+                <!-- Hasil akan di-generate oleh JavaScript di sini -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- Panggil file JavaScript utama dari folder static -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
-
 </html>
