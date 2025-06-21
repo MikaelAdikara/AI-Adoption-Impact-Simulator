@@ -5,9 +5,12 @@ function updateRangeValue(val, elementId) {
     document.getElementById(elementId).innerText = val;
 }
 
+// Event listener ini akan berjalan setelah semua konten HTML dimuat
 document.addEventListener('DOMContentLoaded', () => {
     
     // --- Ambil Elemen dari HTML ---
+    const countrySelect = document.getElementById('country');
+    const industrySelect = document.getElementById('industry');
     const form = document.getElementById('prediction-form');
     const predictButton = document.getElementById('predictButton');
     
@@ -28,8 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let textIndex = 0;
         let charIndex = 0;
         loadingText.textContent = '';
+        // Sembunyikan panel awal dan hasil
         initialState.classList.add('hidden');
         resultState.classList.add('hidden');
+        // Tampilkan panel loading
         loadingState.classList.remove('hidden');
 
         typingInterval = setInterval(() => {
@@ -39,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 charIndex = 0;
                 textIndex = (textIndex + 1) % typingEffectTexts.length; // Loop kembali ke awal
-                setTimeout(() => loadingText.textContent = '', 500);
+                setTimeout(() => { loadingText.textContent = '' }, 500); // Jeda sebelum teks baru
             }
         }, 100);
     }
@@ -49,16 +54,52 @@ document.addEventListener('DOMContentLoaded', () => {
         loadingState.classList.add('hidden');
     }
 
-    // --- Event Listener untuk Form ---
+    // --- LOGIKA DROPDOWN DINAMIS ---
+    async function updateIndustries() {
+        const selectedCountry = countrySelect.value;
+        industrySelect.innerHTML = '<option>Loading industries...</option>'; // Tampilkan pesan loading
+        industrySelect.disabled = true; // Nonaktifkan dropdown selama loading
+        
+        try {
+            // Panggil API baru yang kita buat di Flask untuk mendapatkan industri
+            const response = await fetch(`/get_industries/${selectedCountry}`);
+            if (!response.ok) throw new Error('Failed to load industries.');
+            
+            const industries = await response.json();
+            
+            industrySelect.innerHTML = ''; // Kosongkan pilihan yang ada
+            if (industries.length > 0) {
+                industries.forEach(industry => {
+                    const option = document.createElement('option');
+                    option.value = industry;
+                    option.textContent = industry;
+                    industrySelect.appendChild(option);
+                });
+                industrySelect.disabled = false; // Aktifkan kembali dropdown
+            } else {
+                industrySelect.innerHTML = '<option>No industries found</option>';
+            }
+        } catch (error) {
+            industrySelect.innerHTML = `<option>${error.message}</option>`;
+        }
+    }
+
+    // Panggil fungsi `updateIndustries` setiap kali pilihan negara berubah
+    countrySelect.addEventListener('change', updateIndustries);
+    
+    // Panggil sekali saat halaman pertama kali dimuat untuk mengisi industri awal
+    updateIndustries();
+
+    // --- EVENT LISTENER UNTUK SUBMIT FORM ---
     form.addEventListener('submit', async (event) => {
-        event.preventDefault();
+        event.preventDefault(); // Mencegah halaman refresh saat submit
         
         // --- UI Changes saat loading ---
         predictButton.disabled = true;
         predictButton.classList.add('loading');
         startLoadingAnimation();
 
-        // --- Kumpulkan Data Form ---
+        // --- Kumpulkan Data Form untuk dikirim ke backend ---
         const data = {
             country: document.getElementById('country').value,
             industry: document.getElementById('industry').value,
@@ -69,43 +110,44 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            // --- Kirim Data ke Backend ---
+            // --- Kirim Data ke Backend (API call) ---
             const response = await fetch('/predict', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
 
+            const responseData = await response.json();
+            
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.error || 'Terjadi kesalahan pada server.');
+                // Tangani error yang dikirim dari server (misal: ValueError)
+                throw new Error(responseData.error || 'An unknown server error occurred.');
             }
             
             // --- Terima dan Tampilkan Hasil ---
-            const predictions = await response.json();
             stopLoadingAnimation();
-            displayResults(predictions, data);
+            displayResults(responseData, data);
 
         } catch (error) {
             stopLoadingAnimation();
             resultState.innerHTML = `<div class="text-center text-red-400 p-4"><p><strong>Error:</strong></p><p>${error.message}</p></div>`;
             resultState.classList.remove('hidden');
         } finally {
-            // --- Kembalikan UI ke normal ---
+            // --- Kembalikan UI ke keadaan normal setelah selesai ---
             predictButton.disabled = false;
             predictButton.classList.remove('loading');
         }
     });
 
-    // --- Fungsi untuk Menampilkan Hasil ---
+    // --- FUNGSI UNTUK MENAMPILKAN HASIL ---
     function displayResults(predictions, inputs) {
         if (!predictions || predictions.length === 0) {
-            resultState.innerHTML = '<p>Tidak ada hasil untuk ditampilkan.</p>';
+            resultState.innerHTML = '<p>No results to display.</p>';
             resultState.classList.remove('hidden');
             return;
         }
 
-        // Buat header dinamis
+        // Buat header dinamis untuk tabel hasil
         let tableHTML = `
             <div class="flex flex-col h-full">
                 <header class="mb-4">
@@ -125,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </thead>
                         <tbody>`;
         
-        // Isi tabel dengan data prediksi
+        // Isi setiap baris tabel dengan data prediksi
         predictions.forEach(row => {
             tableHTML += `
                 <tr class="border-b border-gray-700 hover:bg-black hover:bg-opacity-10">

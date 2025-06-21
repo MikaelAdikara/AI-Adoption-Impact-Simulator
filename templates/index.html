@@ -121,36 +121,23 @@
             </header>
             
             <form id="prediction-form" class="space-y-6">
-                <!-- Negara -->
+                <!-- Input Negara -->
                 <div>
                     <label for="country" class="block text-sm font-medium uppercase tracking-wider mb-2">Negara</label>
                     <select id="country" name="country" class="form-select w-full p-3 rounded-lg">
-                        <option value="USA">USA</option>
-                        <option value="UK">UK</option>
-                        <option value="Canada">Canada</option>
-                        <option value="Germany">Germany</option>
-                        <option value="France">France</option>
-                        <option value="Japan">Japan</option>
-                        <option value="India">India</option>
-                        <option value="Australia">Australia</option>
-                        <option value="South Korea">South Korea</option>
-                        <option value="China">China</option>
+                        <!-- Opsi negara akan diisi oleh Flask -->
+                        {% for country in countries %}
+                            <option value="{{ country }}">{{ country }}</option>
+                        {% endfor %}
                     </select>
                 </div>
 
-                <!-- Industri -->
+                <!-- Input Industri -->
                 <div>
                     <label for="industry" class="block text-sm font-medium uppercase tracking-wider mb-2">Industri</label>
                     <select id="industry" name="industry" class="form-select w-full p-3 rounded-lg">
-                        <option value="Finance">Finance</option>
-                        <option value="Manufacturing">Manufacturing</option>
-                        <option value="Healthcare">Healthcare</option>
-                        <option value="Retail">Retail</option>
-                        <option value="Media">Media</option>
-                        <option value="Education">Education</option>
-                        <option value="Legal">Legal</option>
-                        <option value="Gaming">Gaming</option>
-                        <option value="Marketing">Marketing</option>
+                        <!-- Opsi industri akan diisi oleh JavaScript -->
+                        <option>Pilih negara terlebih dahulu</option>
                     </select>
                 </div>
 
